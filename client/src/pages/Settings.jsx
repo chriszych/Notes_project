@@ -1,13 +1,16 @@
 import React from "react";
 import "./../../public/styles.css";
 import { useNavigate } from "react-router-dom";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { UserContext } from "../context/userContext";
 import axios from "axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { changeEmailSchema, changePasswordSchema } from "../../../shared/index.js";
+import {
+  changeEmailSchema,
+  changePasswordSchema,
+} from "../../../shared/index.js";
 
 function Settings() {
   const queryClient = useQueryClient();
@@ -15,38 +18,77 @@ function Settings() {
   const { user, loadingUser, logout } = useContext(UserContext);
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    newEmail: "",
-    confirmPassword: "",
-    newPassword: "",
-    oldPassword: "",
+  const {
+    register: registerEmail,
+    handleSubmit: handleSubmitEmail,
+    formState: { errors: emailErrors },
+    reset: resetEmailForm,
+    setError: setEmailError,
+    clearErrors: clearEmailErrors,
+  } = useForm({
+    resolver: zodResolver(changeEmailSchema),
+    defaultValues: {
+      newEmail: "",
+      password: "",
+    },
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
-  };
+  const {
+    register: registerPassword,
+    handleSubmit: handleSubmitPassword,
+    formState: { errors: passwordErrors },
+    reset: resetPasswordForm,
+    setError: setPasswordError,
+    clearErrors: clearPasswordErrors,
+  } = useForm({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: {
+      newPassword: "",
+      password: "",
+    },
+  });
 
   const { mutate: updateEmailMutation } = useMutation({
-    mutationFn: async ({ password, newEmail }) => {
+    mutationFn: async ({ newEmail, password }) => {
+      console.log("Updating email with:", { newEmail, password });
       const response = await axios.put(
         "/api/user/email",
         {
-          password,
           newEmail,
+          password,
         },
         {
           withCredentials: true,
-        },
+        }
       );
       return response.data;
     },
     onSuccess: () => {
+      alert("Email changed successfully!");
+      resetEmailForm();
       queryClient.invalidateQueries({ queryKey: ["user"] });
-      window.location.reload();
+    },
+    onError: (err) => {
+      console.log("Email update err response:", err.response.data);
+      const responseData = err.response?.data;
+
+      if (responseData?.errors) {
+        Object.keys(responseData.errors).forEach((field) => {
+          const serverMessage = Array.isArray(responseData.errors[field])
+            ? responseData.errors[field][0]
+            : responseData.errors[field];
+
+          setEmailError(field, {
+            type: "server",
+            message: serverMessage,
+          });
+        });
+      } else {
+        setEmailError("root", {
+          type: "server",
+          message: responseData?.message || "Error during email change",
+        });
+      }
     },
   });
 
@@ -60,22 +102,44 @@ function Settings() {
         },
         {
           withCredentials: true,
-        },
+        }
       );
       return response.data;
     },
     onSuccess: () => {
+      alert("Password changed successfully!");
+      resetPasswordForm();
       queryClient.invalidateQueries({ queryKey: ["user"] });
-      window.location.reload();
+    },
+
+    onError: (err) => {
+      const responseData = err.response?.data;
+
+      if (responseData?.errors) {
+        Object.keys(responseData.errors).forEach((field) => {
+          const serverMessage = Array.isArray(responseData.errors[field])
+            ? responseData.errors[field][0]
+            : responseData.errors[field];
+
+          setPasswordError(field, {
+            type: "server",
+            message: serverMessage,
+          });
+        });
+      } else {
+        setPasswordError("root", {
+          type: "server",
+          message: responseData?.message || "Error during password change",
+        });
+      }
     },
   });
 
   const { mutate: deleteAccountMutation } = useMutation({
     mutationFn: async () => {
-      const response = await axios.delete(
-        "/api/user",
-        { withCredentials: true },
-      );
+      const response = await axios.delete("/api/user", {
+        withCredentials: true,
+      });
       return response.data;
     },
     onSuccess: () => {
@@ -85,23 +149,19 @@ function Settings() {
     },
   });
 
-  async function updateEmail(event) {
-    event.preventDefault();
-
+  const onUpdateEmailSubmit = (data) => {
     updateEmailMutation({
-      password: formData.confirmPassword,
-      newEmail: formData.newEmail,
+      password: data.password,
+      newEmail: data.newEmail,
     });
-  }
+  };
 
-  async function updatePassword(event) {
-    event.preventDefault();
-
+  const onUpdatePasswordSubmit = (data) => {
     updatePasswordMutation({
-      oldPassword: formData.oldPassword,
-      newPassword: formData.newPassword,
+      oldPassword: data.oldPassword,
+      newPassword: data.newPassword,
     });
-  }
+  };
 
   async function deleteAccount() {
     if (
@@ -111,6 +171,16 @@ function Settings() {
 
     deleteAccountMutation();
   }
+
+  const handlePasswordChange = (fieldName) => {
+    if (passwordErrors[fieldName]) clearPasswordErrors(fieldName);
+    if (passwordErrors.root) clearPasswordErrors("root");
+  };
+
+  const handleEmailChange = (fieldName) => {
+    if (emailErrors[fieldName]) clearEmailErrors(fieldName);
+    if (emailErrors.root) clearEmailErrors("root");
+  };
 
   if (loadingUser) return null;
 
@@ -142,32 +212,62 @@ function Settings() {
         <h4>
           <i className="fas fa-envelope"></i> Change Email
         </h4>
-        <form id="email-update" onSubmit={updateEmail}>
+        <form
+          id="email-update"
+          onSubmit={handleSubmitEmail(onUpdateEmailSubmit)}
+        >
           <div className="settings-group">
             <label>New Email</label>
             <input
               type="email"
-              name="newEmail"
               id="new-email"
               autoComplete="new-email"
-              value={formData.newEmail}
-              onChange={handleChange}
-              required
+              {...registerEmail("newEmail", {
+                onChange: () => {
+                  handleEmailChange("newEmail");
+                },
+              })}
             />
+            {emailErrors.newEmail && (
+              <span
+                className="error-text"
+                style={{ color: "red", fontSize: "12px" }}
+              >
+                {emailErrors.newEmail.message}
+              </span>
+            )}
           </div>
 
           <div className="settings-group">
             <label>Confirm Password</label>
             <input
               type="password"
-              name="confirmPassword"
               id="pass-confirm"
               autoComplete="current-password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              required
+              {...registerEmail("password", {
+                onChange: () => {
+                  handleEmailChange("password");
+                },
+              })}
             />
+            {emailErrors.password && (
+              <span
+                className="error-text"
+                style={{ color: "red", fontSize: "12px" }}
+              >
+                {emailErrors.password.message}
+              </span>
+            )}
           </div>
+
+          {emailErrors.root && (
+            <div
+              className="error-alert"
+              style={{ color: "red", marginBottom: "15px", fontSize: "14px" }}
+            >
+              {emailErrors.root.message}
+            </div>
+          )}
 
           <button type="submit" className="btn-primary-custom">
             Change Email
@@ -179,7 +279,10 @@ function Settings() {
         <h4>
           <i className="fas fa-key"></i> Change Password
         </h4>
-        <form id="pass-update" onSubmit={updatePassword}>
+        <form
+          id="pass-update"
+          onSubmit={handleSubmitPassword(onUpdatePasswordSubmit)}
+        >
           <input
             type="text"
             name="username"
@@ -193,27 +296,55 @@ function Settings() {
             <label>Current Password</label>
             <input
               type="password"
-              name="oldPassword"
               id="pass-old"
               autoComplete="current-password"
-              value={formData.oldPassword}
-              onChange={handleChange}
-              required
+              {...registerPassword("oldPassword", {
+                onChange: () => {
+                  handlePasswordChange("oldPassword");
+                },
+              })}
             />
+            {passwordErrors.oldPassword && (
+              <span
+                className="error-text"
+                style={{ color: "red", fontSize: "12px" }}
+              >
+                {passwordErrors.oldPassword.message}
+              </span>
+            )}
           </div>
 
           <div className="settings-group">
             <label>New Password</label>
             <input
               type="password"
-              name="newPassword"
               id="pass-new"
-              required
               autoComplete="new-password"
-              value={formData.newPassword}
-              onChange={handleChange}
+              {...registerPassword("newPassword", {
+                onChange: () => {
+                  handlePasswordChange("newPassword");
+                },
+              })}
             />
+
+            {passwordErrors.newPassword && (
+              <span
+                className="error-text"
+                style={{ color: "red", fontSize: "12px" }}
+              >
+                {passwordErrors.newPassword.message}
+              </span>
+            )}
           </div>
+
+          {passwordErrors.root && (
+            <div
+              className="error-alert"
+              style={{ color: "red", marginBottom: "15px", fontSize: "14px" }}
+            >
+              {passwordErrors.root.message}
+            </div>
+          )}
 
           <button type="submit" className="btn-primary-custom">
             Change Password
@@ -232,7 +363,11 @@ function Settings() {
         <p style={{ marginBottom: "12px", color: "#666" }}>
           Deleting your account is permanent. You will lose all your notes.
         </p>
-        <button type="button" className="btn-danger-custom" onClick={deleteAccount}>
+        <button
+          type="button"
+          className="btn-danger-custom"
+          onClick={deleteAccount}
+        >
           Delete Account
         </button>
       </div>

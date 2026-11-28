@@ -188,7 +188,7 @@ export async function updatePassword(req, res) {
 export async function updateEmail(req, res) {
   const userId = req.user.id;
 
-  const newEmail = req.body.username?.trim().toLowerCase();
+  const newEmail = req.body.newEmail?.trim().toLowerCase();
   const password = req.body.password;
 
   if (password === undefined || newEmail === undefined) {
