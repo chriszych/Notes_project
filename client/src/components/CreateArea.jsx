@@ -4,22 +4,29 @@ import { Fab, Zoom, CircularProgress } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserContext } from "../context/userContext";
 import axios from "axios";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { noteSchema } from "../../../shared/index.js";
 
 function CreateArea() {
   const { user } = useContext(UserContext);
   const [isExpanded, setExpanded] = useState(false);
   const queryClient = useQueryClient();
-  const [note, setNote] = useState({
-    title: "",
-    content: "",
-  });
 
   const {
-    mutate: addNote,
-    isPending,
-    isError,
-    error,
-  } = useMutation({
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(noteSchema),
+    defaultValues: {
+      title: "",
+      content: "",
+    },
+  });
+
+  const { mutate: addNote, isPending } = useMutation({
     mutationFn: async (newNote) => {
       const response = await axios.post("/api/notes", newNote, {
         withCredentials: true,
@@ -42,36 +49,17 @@ function CreateArea() {
       alert("Error during adding note: " + error.message);
     },
     onSettled: () => {
-      setNote({
-        title: "",
-        content: "",
-      });
+      reset();
       setExpanded(false);
     },
   });
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-
-    setNote((prevNote) => {
-      return {
-        ...prevNote,
-        [name]: value,
-      };
-    });
-  }
-
-  async function submitNote(event) {
-    event.preventDefault();
-
-    if (!note.title.trim() && !note.content.trim()) {
-      return;
-    }
+  const onSubmit = (data) => {
     addNote({
-      title: note.title.trim(),
-      content: note.content.trim(),
+      title: data.title.trim(),
+      content: data.content.trim(),
     });
-  }
+  };
 
   function expand() {
     setExpanded(true);
@@ -79,26 +67,50 @@ function CreateArea() {
 
   return (
     <div>
-      <form className="create-note" onSubmit={submitNote}>
+      <form className="create-note" onSubmit={handleSubmit(onSubmit)}>
         {isExpanded && (
           <input
             name="title"
-            onChange={handleChange}
-            value={note.title}
             placeholder="Title"
             disabled={isPending}
+            {...register("title")}
           />
+        )}
+
+        {errors.title && (
+          <span
+            style={{
+              color: "red",
+              fontSize: "12px",
+              display: "block",
+              marginBottom: "10px",
+            }}
+          >
+            {errors.title.message}
+          </span>
         )}
 
         <textarea
           name="content"
           onClick={expand}
-          onChange={handleChange}
-          value={note.content}
           placeholder="Take a note..."
           rows={isExpanded ? 3 : 1}
           disabled={isPending}
+          {...register("content")}
         />
+
+        {errors.content && (
+          <span
+            style={{
+              color: "red",
+              fontSize: "12px",
+              display: "block",
+              marginBottom: "10px",
+            }}
+          >
+            {errors.content.message}
+          </span>
+        )}
         <Zoom in={isExpanded}>
           <Fab type="submit" disabled={isPending}>
             {isPending ? (
