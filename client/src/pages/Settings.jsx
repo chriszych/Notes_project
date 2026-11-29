@@ -50,7 +50,6 @@ function Settings() {
 
   const { mutate: updateEmailMutation } = useMutation({
     mutationFn: async ({ newEmail, password }) => {
-      console.log("Updating email with:", { newEmail, password });
       const response = await axios.put(
         "/api/user/email",
         {
@@ -69,7 +68,6 @@ function Settings() {
       queryClient.invalidateQueries({ queryKey: ["user"] });
     },
     onError: (err) => {
-      console.log("Email update err response:", err.response.data);
       const responseData = err.response?.data;
 
       if (responseData?.errors) {
