@@ -7,18 +7,35 @@ import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import CancelIcon from "@mui/icons-material/Cancel";
 import CircularProgress from "@mui/material/CircularProgress";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { noteSchema } from "../../../shared/index.js";
 
 function Note(props) {
   const { user } = useContext(UserContext);
   const queryClient = useQueryClient();
 
   const [isEdited, setIsEdited] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
-  const [editedTitle, setEditedTitle] = useState(props.title);
-  const [editedContent, setEditedContent] = useState(props.content);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(noteSchema),
+    defaultValues: {
+      title: props.title,
+      content: props.content,
+    },
+  });
 
-  const { mutate: onDelete, isPending: isDeleting } = useMutation({
+  const {
+    mutate: onDelete,
+    isPending: isDeleting,
+    reset: resetDeleteError,
+  } = useMutation({
     mutationFn: async (noteId) => {
       const response = await axios.delete(`/api/notes/${noteId}`, {
         withCredentials: true,
@@ -36,7 +53,7 @@ function Note(props) {
         queryKey: ["notes", user?.id],
       }),
     onError: (error) => {
-      setErrorMessage(error?.message || "Error during note deletion");
+      throw new Error(error?.message || "Error during note deletion");
     },
   });
 
@@ -54,12 +71,32 @@ function Note(props) {
 
       return response.data.data;
     },
-    onSuccess: () =>
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["notes", user?.id],
       }),
+        setIsEdited(false);
+    },
     onError: (error) => {
-      setErrorMessage(error?.message || "Error during note update");
+      const responseData = error.response?.data;
+
+      if (responseData.errors) {
+        Object.keys(responseData.errors).forEach((field) => {
+          const serverMessage = Array.isArray(responseData.errors[field])
+            ? responseData.errors[field][0]
+            : responseData.errors[field];
+
+          setError(field, {
+            type: "server",
+            message: serverMessage,
+          });
+        });
+      } else {
+        setError("root", {
+          type: "server",
+          message: responseData?.message || "Error during registration",
+        });
+      }
     },
   });
 
@@ -67,110 +104,132 @@ function Note(props) {
 
   async function handleDeleteClick() {
     if (!window.confirm("Are you sure to delete this note?")) return;
-    setErrorMessage("");
     onDelete(props.id);
   }
 
-  function handleEditClick() {
-    setErrorMessage("");
+  function handleEditClick(e) {
+    e.preventDefault();
+    reset({
+      title: props.title,
+      content: props.content,
+    });
     setIsEdited(true);
   }
 
-  async function handleSaveClick() {
-    if (!editedTitle.trim() && !editedContent.trim()) {
-      setErrorMessage("Note cannot be empty.");
-      return;
-    }
-    setErrorMessage("");
+  function onSubmit(data) {
     onUpdate({
       noteId: props.id,
       updatedNote: {
-        title: editedTitle.trim(),
-        content: editedContent.trim(),
+        title: data.title.trim(),
+        content: data.content.trim(),
       },
     });
-    setIsEdited(false);
   }
 
   function handleCancelClick() {
     setIsEdited(false);
-    setErrorMessage("");
-    setEditedTitle(props.title);
-    setEditedContent(props.content);
+    reset({
+      title: props.title,
+      content: props.content,
+    });
   }
 
   return (
-    <div className="note">
-      {errorMessage && (
-        <div style={{ color: "red", fontSize: "0.8rem", marginBottom: "8px" }}>
-          {errorMessage}
-        </div>
-      )}
-      {isEdited ? (
-        <>
-          <input
-            type="text"
-            value={editedTitle}
-            onChange={(e) => setEditedTitle(e.target.value)}
-            className="edit-title-input"
-            disabled={isSubmitting}
-          />
-          <textarea
-            value={editedContent}
-            onChange={(e) => setEditedContent(e.target.value)}
-            onInput={(e) => {
-              e.target.style.height = "auto";
-              e.target.style.height = e.target.scrollHeight + "px";
-            }}
-            className="edit-content-textarea"
-            disabled={isSubmitting}
-          />
-        </>
-      ) : (
-        <>
-          <h1>{props.title}</h1>
-          <p>{props.content}</p>
-        </>
-      )}
-
-      <div className="note-actions">
-        {isSubmitting ? (
-          <CircularProgress size={24} style={{ margin: "6px" }} />
-        ) : isEdited ? (
+    <form onSubmit={handleSubmit(onSubmit)} className="note-form">
+      <div className="note">
+        {isEdited ? (
           <>
-            <button
-              onClick={handleSaveClick}
-              title="Save"
+            <input
+              type="text"
+              className="edit-title-input"
               disabled={isSubmitting}
-            >
-              <SaveIcon />
-            </button>
-            <button
-              onClick={handleCancelClick}
-              title="Cancel"
+              {...register("title")}
+            />
+            {errors.title && (
+              <span
+                style={{
+                  color: "red",
+                  fontSize: "12px",
+                  display: "block",
+                  marginBottom: "5px",
+                }}
+              >
+                {errors.title.message}
+              </span>
+            )}
+            <textarea
+              onInput={(e) => {
+                e.target.style.height = "auto";
+                e.target.style.height = e.target.scrollHeight + "px";
+              }}
+              className="edit-content-textarea"
               disabled={isSubmitting}
-            >
-              <CancelIcon />
-            </button>
+              {...register("content")}
+            />
+            {errors.content && (
+              <span
+                style={{
+                  color: "red",
+                  fontSize: "12px",
+                  display: "block",
+                  marginBottom: "5px",
+                }}
+              >
+                {errors.content.message}
+              </span>
+            )}
           </>
         ) : (
           <>
-            <button onClick={handleEditClick} title="Edit">
-              <EditIcon />
-            </button>
-            <button onClick={handleDeleteClick} title="Delete">
-              <DeleteIcon />
-            </button>
+            <h1>{props.title}</h1>
+            <p>{props.content}</p>
           </>
         )}
-      </div>
 
-      <div className="dates">
-        <span>Edited: {props.updatedAt}</span>
-        <br />
-        <span>Added: {props.createdAt}</span>
+        {errors.root && (
+          <div
+            style={{ color: "red", fontSize: "0.8rem", marginBottom: "8px" }}
+          >
+            {errors.root?.message}
+          </div>
+        )}
+
+        <div className="note-actions">
+          {isSubmitting ? (
+            <CircularProgress size={24} style={{ margin: "6px" }} />
+          ) : isEdited ? (
+            <>
+              <button type="submit" title="Save" disabled={isSubmitting}>
+                <SaveIcon />
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelClick}
+                title="Cancel"
+                disabled={isSubmitting}
+              >
+                <CancelIcon />
+              </button>
+            </>
+          ) : (
+            <>
+              <button onClick={handleEditClick} type="button" title="Edit">
+                <EditIcon />
+              </button>
+              <button type="button" onClick={handleDeleteClick} title="Delete">
+                <DeleteIcon />
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="dates">
+          <span>Edited: {props.updatedAt}</span>
+          <br />
+          <span>Added: {props.createdAt}</span>
+        </div>
       </div>
-    </div>
+    </form>
   );
 }
 
