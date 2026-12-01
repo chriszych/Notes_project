@@ -11,10 +11,10 @@
   --text-main: #333;
   --text-muted: #888;
   --border-color: #ddd;
-  
+
   --font-main: "Montserrat", sans-serif;
   --font-heading: "McLaren", cursive;
-  
+
   --radius-sm: 4px;
   --radius-md: 7px;
   --radius-lg: 20px;
@@ -36,7 +36,8 @@ body {
 
 body {
   font-family: var(--font-main);
-  background: var(--bg-color) url("https://www.transparenttextures.com/patterns/cubes.png");
+  background: var(--bg-color)
+    url("https://www.transparenttextures.com/patterns/cubes.png");
   color: var(--text-main);
 }
 
@@ -480,7 +481,28 @@ footer p {
 }
 
 /* ==========================================================================
-   11. MEDIA QUERIES
+   11. Errors
+   ========================================================================== */
+.field-error {
+  color: red;
+  font-size: 12px;
+  display: block;
+  margin-bottom: 5px;
+}
+.root-error {
+  color: red;
+  font-size: 0.8rem;
+  margin-bottom: 8cap;
+}
+.root-success {
+  color: green;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+
+/* ==========================================================================
+   12. MEDIA QUERIES
    ========================================================================== */
 @media (max-width: 600px) {
   header {

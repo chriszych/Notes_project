@@ -146,13 +146,13 @@ function Note(props) {
               {...register("title")}
             />
             {errors.title && (
-              <span
-                style={{
-                  color: "red",
-                  fontSize: "12px",
-                  display: "block",
-                  marginBottom: "5px",
-                }}
+              <span className="field-error"
+                // style={{
+                //   color: "red",
+                //   fontSize: "12px",
+                //   display: "block",
+                //   marginBottom: "5px",
+                // }}
               >
                 {errors.title.message}
               </span>
@@ -167,13 +167,13 @@ function Note(props) {
               {...register("content")}
             />
             {errors.content && (
-              <span
-                style={{
-                  color: "red",
-                  fontSize: "12px",
-                  display: "block",
-                  marginBottom: "5px",
-                }}
+              <span className="field-error"
+                // style={{
+                //   color: "red",
+                //   fontSize: "12px",
+                //   display: "block",
+                //   marginBottom: "5px",
+                // }}
               >
                 {errors.content.message}
               </span>
@@ -187,8 +187,8 @@ function Note(props) {
         )}
 
         {errors.root && (
-          <div
-            style={{ color: "red", fontSize: "0.8rem", marginBottom: "8px" }}
+          <div className="root-error"
+            // style={{ color: "red", fontSize: "0.8rem", marginBottom: "8px" }}
           >
             {errors.root?.message}
           </div>

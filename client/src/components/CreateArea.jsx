@@ -78,13 +78,13 @@ function CreateArea() {
         )}
 
         {errors.title && (
-          <span
-            style={{
-              color: "red",
-              fontSize: "12px",
-              display: "block",
-              marginBottom: "10px",
-            }}
+          <span className="field-error"
+            // style={{
+            //   color: "red",
+            //   fontSize: "12px",
+            //   display: "block",
+            //   marginBottom: "10px",
+            // }}
           >
             {errors.title.message}
           </span>
@@ -100,13 +100,13 @@ function CreateArea() {
         />
 
         {errors.content && (
-          <span
-            style={{
-              color: "red",
-              fontSize: "12px",
-              display: "block",
-              marginBottom: "10px",
-            }}
+          <span className="field-error"
+            // style={{
+            //   color: "red",
+            //   fontSize: "12px",
+            //   display: "block",
+            //   marginBottom: "10px",
+            // }}
           >
             {errors.content.message}
           </span>
