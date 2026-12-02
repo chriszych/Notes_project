@@ -14,7 +14,6 @@ export function UserProvider({ children }) {
     data: user,
     isPending: loadingUser,
     isError,
-   // error,
   } = useQuery({
     queryKey: ["user"],
     queryFn: async () => {

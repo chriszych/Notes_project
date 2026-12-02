@@ -129,14 +129,7 @@ function Register() {
           })}
         />
         {errors.email && (
-          <span className="field-error"
-            // style={{
-            //   color: "red",
-            //   fontSize: "12px",
-            //   display: "block",
-            //   marginBottom: "5px",
-            // }}
-          >
+          <span className="field-error">
             {errors.email.message}
           </span>
         )}
@@ -152,14 +145,7 @@ function Register() {
           })}
         />
         {errors.password && (
-          <span className="field-error"
-            // style={{
-            //   color: "red",
-            //   fontSize: "12px",
-            //   display: "block",
-            //   marginBottom: "5px",
-            // }}
-          >
+          <span className="field-error">
             {errors.password.message}
           </span>
         )}
@@ -167,7 +153,6 @@ function Register() {
         {errors.root && (
           <div
             className="error-alert, root-error"
-            // style={{ color: "red", marginBottom: "15px", fontSize: "14px" }}
           >
             {errors.root.message}
           </div>
@@ -175,7 +160,6 @@ function Register() {
         {isSuccess && (
           <div
             className="error-alert, root-success"
-            // style={{ color: "green", marginBottom: "15px", fontSize: "14px" }}
             role="status"
             aria-live="polite"
           >

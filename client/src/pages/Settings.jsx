@@ -228,9 +228,7 @@ function Settings() {
             />
             {emailErrors.newEmail && (
               <span
-                className="error-text, field-error"
-                // style={{ color: "red", fontSize: "12px" }}
-              >
+                className="error-text, field-error">
                 {emailErrors.newEmail.message}
               </span>
             )}
@@ -250,9 +248,7 @@ function Settings() {
             />
             {emailErrors.password && (
               <span
-                className="error-text. field-error"
-                // style={{ color: "red", fontSize: "12px" }}
-              >
+                className="error-text. field-error">
                 {emailErrors.password.message}
               </span>
             )}
@@ -260,9 +256,7 @@ function Settings() {
 
           {emailErrors.root && (
             <div
-              className="error-alert, root-error"
-              // style={{ color: "red", marginBottom: "15px", fontSize: "14px" }}
-            >
+              className="error-alert, root-error">
               {emailErrors.root.message}
             </div>
           )}
@@ -304,9 +298,7 @@ function Settings() {
             />
             {passwordErrors.oldPassword && (
               <span
-                className="error-text, field-error"
-                // style={{ color: "red", fontSize: "12px" }}
-              >
+                className="error-text, field-error">
                 {passwordErrors.oldPassword.message}
               </span>
             )}
@@ -327,9 +319,7 @@ function Settings() {
 
             {passwordErrors.newPassword && (
               <span
-                className="error-text, field-error"
-                // style={{ color: "red", fontSize: "12px" }}
-              >
+                className="error-text, field-error">
                 {passwordErrors.newPassword.message}
               </span>
             )}
@@ -337,9 +327,7 @@ function Settings() {
 
           {passwordErrors.root && (
             <div
-              className="error-alert, root-error"
-              // style={{ color: "red", marginBottom: "15px", fontSize: "14px" }}
-            >
+              className="error-alert, root-error">
               {passwordErrors.root.message}
             </div>
           )}

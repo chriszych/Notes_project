@@ -103,14 +103,7 @@ function Login() {
           })}
         />
         {errors.email && (
-          <span className="field-error"
-            // style={{
-            //   color: "red",
-            //   fontSize: "12px",
-            //   display: "block",
-            //   marginBottom: "10px",
-            // }}
-          >
+          <span className="field-error">
             {errors.email.message}
           </span>
         )}
@@ -126,14 +119,7 @@ function Login() {
           })}
         />
         {errors.password && (
-          <span className="field-error"
-            // style={{
-            //   color: "red",
-            //   fontSize: "12px",
-            //   display: "block",
-            //   marginBottom: "10px",
-            // }}
-          >
+          <span className="field-error">
             {errors.password.message}
           </span>
         )}
@@ -141,13 +127,7 @@ function Login() {
 
         {errors.root && (
           <div
-            className="error-alert, root-error"
-            // style={{ 
-            //   color: "red", 
-            //   marginBottom: "15px", 
-            //   fontSize: "14px" 
-            //   }}
-          >
+            className="error-alert, root-error">
             {errors.root.message}
           </div>
         )}
