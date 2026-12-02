@@ -227,8 +227,7 @@ function Settings() {
               })}
             />
             {emailErrors.newEmail && (
-              <span
-                className="error-text, field-error">
+              <span className="error-text, field-error">
                 {emailErrors.newEmail.message}
               </span>
             )}
@@ -247,16 +246,14 @@ function Settings() {
               })}
             />
             {emailErrors.password && (
-              <span
-                className="error-text. field-error">
+              <span className="error-text. field-error">
                 {emailErrors.password.message}
               </span>
             )}
           </div>
 
           {emailErrors.root && (
-            <div
-              className="error-alert, root-error">
+            <div className="error-alert, root-error">
               {emailErrors.root.message}
             </div>
           )}
@@ -297,8 +294,7 @@ function Settings() {
               })}
             />
             {passwordErrors.oldPassword && (
-              <span
-                className="error-text, field-error">
+              <span className="error-text, field-error">
                 {passwordErrors.oldPassword.message}
               </span>
             )}
@@ -318,16 +314,14 @@ function Settings() {
             />
 
             {passwordErrors.newPassword && (
-              <span
-                className="error-text, field-error">
+              <span className="error-text, field-error">
                 {passwordErrors.newPassword.message}
               </span>
             )}
           </div>
 
           {passwordErrors.root && (
-            <div
-              className="error-alert, root-error">
+            <div className="error-alert, root-error">
               {passwordErrors.root.message}
             </div>
           )}
@@ -340,13 +334,10 @@ function Settings() {
 
       <div className="settings-card">
         <h4>
-          <i
-            className="fas fa-exclamation-triangle"
-            style={{ color: "#e74c3c" }}
-          ></i>{" "}
+          <i className="fas fa-exclamation-triangle, warning-icon"></i> 
           Delete Account
         </h4>
-        <p style={{ marginBottom: "12px", color: "#666" }}>
+        <p className="warning-text">
           Deleting your account is permanent. You will lose all your notes.
         </p>
         <button
