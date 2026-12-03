@@ -492,7 +492,7 @@ footer p {
 .root-error {
   color: red;
   font-size: 0.8rem;
-  margin-bottom: 8cap;
+  margin-bottom: 15px;
 }
 .root-success {
   color: green;

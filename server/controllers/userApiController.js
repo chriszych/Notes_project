@@ -1,22 +1,24 @@
 import bcrypt from "bcryptjs";
 import db from "../config/db.js";
-import { generateToken, JWT_MAX_AGE_MS, jwtCookieOptions } from "../config/jwt.js";
-import { 
-  loginUserSchema, 
-  registerUserSchema, 
-  changePasswordSchema, 
+import {
+  generateToken,
+  JWT_MAX_AGE_MS,
+  jwtCookieOptions,
+} from "../config/jwt.js";
+import {
+  loginUserSchema,
+  registerUserSchema,
+  changePasswordSchema,
   changeEmailSchema,
-  } from "../../shared/index.js";
-
+} from "../../shared/index.js";
 
 const saltRounds = 10;
 
 export async function addUser(req, res) {
-
-  const verifiedResult = registerUserSchema.safeParse({ 
+  const verifiedResult = registerUserSchema.safeParse({
     email: req.body.username?.toLowerCase(),
-    password: req.body.password 
-    });
+    password: req.body.password,
+  });
   if (!verifiedResult.success) {
     const { fieldErrors } = z.flattenError(verifiedResult.error);
     console.log("Validation errors:", fieldErrors);
@@ -54,12 +56,26 @@ export async function addUser(req, res) {
 }
 
 export async function loginUser(req, res) {
-  const email = req.body.username?.trim().toLowerCase();
-  const loginPassword = req.body.password;
+  const verifiedResult = loginUserSchema.safeParse({
+    email: req.body.username?.toLowerCase(),
+    password: req.body.password,
+  });
+
+  if (!verifiedResult.success) {
+    const { fieldErrors } = z.flattenError(verifiedResult.error);
+    console.log("Validation errors:", fieldErrors);
+    return res.status(400).json({
+      success: false,
+      message: "Validation errors",
+      errors: fieldErrors,
+    });
+  }
+  const { email, password: loginPassword } = verifiedResult.data;
 
   const INVALID_CREDENTIALS_MESSAGE = {
     success: false,
     message: "Incorrect username or password",
+    errors: { root: "Incorrect username or password" },
   };
   const result = await db.query(
     "SELECT id, email, password FROM users WHERE email = $1",
@@ -86,7 +102,7 @@ export async function loginUser(req, res) {
   const token = generateToken({ id: user.id, email: user.email });
 
   res.cookie("token", token, { ...jwtCookieOptions, maxAge: JWT_MAX_AGE_MS });
-  
+
   return res.json({
     success: true,
     message: "Login successful",
@@ -94,7 +110,6 @@ export async function loginUser(req, res) {
 }
 
 export function logoutUser(req, res) {
-
   res.clearCookie("token", jwtCookieOptions);
 
   return res.status(200).json({
@@ -233,7 +248,10 @@ export async function updateEmail(req, res) {
   ]);
 
   const newToken = generateToken({ id: userId, email: newEmail });
-  res.cookie("token", newToken, { ...jwtCookieOptions, maxAge: JWT_MAX_AGE_MS });
+  res.cookie("token", newToken, {
+    ...jwtCookieOptions,
+    maxAge: JWT_MAX_AGE_MS,
+  });
 
   return res.json({
     success: true,
