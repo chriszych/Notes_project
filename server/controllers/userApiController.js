@@ -1,28 +1,32 @@
 import bcrypt from "bcryptjs";
 import db from "../config/db.js";
 import { generateToken, JWT_MAX_AGE_MS, jwtCookieOptions } from "../config/jwt.js";
+import { 
+  loginUserSchema, 
+  registerUserSchema, 
+  changePasswordSchema, 
+  changeEmailSchema,
+  } from "../../shared/index.js";
+
 
 const saltRounds = 10;
 
 export async function addUser(req, res) {
-  const email = req.body.username?.trim().toLowerCase();
-  const password = req.body.password;
 
-  if (!email || !password) {
-    console.log("Email and password are required");
+  const verifiedResult = registerUserSchema.safeParse({ 
+    email: req.body.username?.toLowerCase(),
+    password: req.body.password 
+    });
+  if (!verifiedResult.success) {
+    const { fieldErrors } = z.flattenError(verifiedResult.error);
+    console.log("Validation errors:", fieldErrors);
     return res.status(400).json({
       success: false,
-      message: "Email and password are required",
+      message: "Validation errors",
+      errors: fieldErrors,
     });
   }
-
-  if (password.length < 8) {
-    console.log("Password must be at least 8 characters");
-    return res.status(400).json({
-      success: false,
-      message: "Password must be at least 8 characters",
-    });
-  }
+  const { email, password } = verifiedResult.data;
 
   const checkResult = await db.query("SELECT id FROM users WHERE email = $1", [
     email,
@@ -32,6 +36,7 @@ export async function addUser(req, res) {
     return res.status(409).json({
       success: false,
       message: "Email already exists. Try logging in.",
+      errors: { email: "Email already exists. Try logging in." },
     });
   }
 
