@@ -1,8 +1,12 @@
 import db from "../config/db.js";
-import { noteSchema, updateNoteSchema } from "../../shared/index.js";
+import {
+  noteSchema,
+  updateNoteSchema,
+  deleteNoteSchema,
+} from "../../shared/index.js";
 
 export async function listNotes(req, res) {
-  const userId = req.user.id;
+  const userId = req.user?.id;
 
   const result = await db.query(
     "SELECT * FROM notes WHERE id_user = $1 ORDER BY updated_at DESC, created_at DESC",
@@ -24,7 +28,7 @@ export async function listNotes(req, res) {
 }
 
 export async function createNote(req, res) {
-  const userId = req.user.id;
+  const userId = req.user?.id;
 
   const verifiedResult = noteSchema.safeParse(req.body);
 
@@ -72,7 +76,7 @@ export async function createNote(req, res) {
 }
 
 export async function updateNote(req, res) {
-  const userId = req.user.id;
+  const userId = req.user?.id;
 
   const verifiedResult = updateNoteSchema.safeParse({
     noteId: req.params.id,
@@ -124,16 +128,23 @@ export async function updateNote(req, res) {
 }
 
 export async function deleteNote(req, res) {
-  const userId = req.user.id;
-  const noteId = Number(req.params.id);
+  const userId = req.user?.id;
 
-  if (isNaN(noteId)) {
-    console.log("Invalid note ID:", req.params.id);
+  const verifiedResult = deleteNoteSchema.safeParse({
+    noteId: req.params.id,
+  });
+
+  if (!verifiedResult.success) {
+    const { fieldErrors } = z.flattenError(verifiedResult.error);
+    console.log("Validation error:", fieldErrors);
     return res.status(400).json({
       success: false,
-      message: "Invalid note ID",
+      message: "Validation error",
+      errors: fieldErrors,
     });
   }
+
+  const { noteId } = verifiedResult.data;
 
   const result = await db.query(
     "DELETE FROM notes WHERE id = $1 AND id_user = $2",
@@ -145,6 +156,7 @@ export async function deleteNote(req, res) {
     return res.status(404).json({
       success: false,
       message: "Note not found!",
+      errors: { root: "Note not found or does not belong to the user" },
     });
   }
 

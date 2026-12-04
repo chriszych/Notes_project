@@ -29,3 +29,10 @@ export const updateNoteSchema = z.object({
   .int()
   .positive("Invalid note ID"),
 });
+
+export const deleteNoteSchema = z.object({
+  noteId: z.coerce
+  .number()
+  .int()
+  .positive("Invalid note ID"),
+});
