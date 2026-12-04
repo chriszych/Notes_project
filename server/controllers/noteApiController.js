@@ -1,4 +1,5 @@
 import db from "../config/db.js";
+import { noteSchema, updateNoteSchema } from "../../shared/index.js";
 
 export async function listNotes(req, res) {
   const userId = req.user.id;
@@ -24,15 +25,20 @@ export async function listNotes(req, res) {
 
 export async function createNote(req, res) {
   const userId = req.user.id;
-  const { title, content } = req.body;
 
-  if (title === undefined || content === undefined) {
-    console.log("Title or content is missing in the request body");
+  const verifiedResult = noteSchema.safeParse(req.body);
+
+  if (!verifiedResult.success) {
+    const { fieldErrors } = z.flattenError(verifiedResult.error);
+    console.log("Validation error:", fieldErrors);
     return res.status(400).json({
       success: false,
-      message: "Title and content are required!",
+      message: "Validation error",
+      errors: fieldErrors,
     });
   }
+
+  const { title, content } = verifiedResult.data;
 
   const result = await db.query(
     "INSERT INTO notes (id_user, title, text) VALUES ($1, $2, $3) RETURNING *",
@@ -44,6 +50,7 @@ export async function createNote(req, res) {
     return res.status(400).json({
       success: false,
       message: "Error adding the note!",
+      errors: { root: "Database insertion failed" },
     });
   }
 
@@ -66,24 +73,24 @@ export async function createNote(req, res) {
 
 export async function updateNote(req, res) {
   const userId = req.user.id;
-  const noteId = Number(req.params.id);
-  const { title, content } = req.body;
 
-  if (isNaN(noteId)) {
-    console.log("Invalid note ID:", req.params.id);
+  const verifiedResult = updateNoteSchema.safeParse({
+    noteId: req.params.id,
+    title: req.body.title,
+    content: req.body.content,
+  });
+
+  if (!verifiedResult.success) {
+    const { fieldErrors } = z.flattenError(verifiedResult.error);
+    console.log("Validation error:", fieldErrors);
     return res.status(400).json({
       success: false,
-      message: "Invalid note ID",
+      message: "Validation error",
+      errors: fieldErrors,
     });
   }
 
-  if (title === undefined || content === undefined) {
-    console.log("Title or content is missing in the request body");
-    return res.status(400).json({
-      success: false,
-      message: "Title and content are required!",
-    });
-  }
+  const { noteId, title, content } = verifiedResult.data;
 
   const result = await db.query(
     "UPDATE notes SET title = $1, text = $2 WHERE id = $3 AND id_user = $4 RETURNING *",
@@ -95,6 +102,7 @@ export async function updateNote(req, res) {
     return res.status(404).json({
       success: false,
       message: "Note not found!",
+      errors: { root: "Note not found or does not belong to the user" },
     });
   }
 

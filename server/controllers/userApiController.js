@@ -224,7 +224,10 @@ export async function updatePassword(req, res) {
 export async function updateEmail(req, res) {
   const userId = req.user.id;
 
-  const verifiedResult = changeEmailSchema.safeParse(req.body);
+  const verifiedResult = changeEmailSchema.safeParse({
+    newEmail: req.body.newEmail?.toLowerCase(),
+    password: req.body.password,
+  });
 
   if (!verifiedResult.success) { 
     const { fieldErrors } = z.flattenError(verifiedResult.error);
