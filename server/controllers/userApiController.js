@@ -224,16 +224,19 @@ export async function updatePassword(req, res) {
 export async function updateEmail(req, res) {
   const userId = req.user.id;
 
-  const newEmail = req.body.newEmail?.trim().toLowerCase();
-  const password = req.body.password;
+  const verifiedResult = changeEmailSchema.safeParse(req.body);
 
-  if (password === undefined || newEmail === undefined) {
-    console.log("e-mail and password are required!");
+  if (!verifiedResult.success) { 
+    const { fieldErrors } = z.flattenError(verifiedResult.error);
+    console.log("Validation errors:", fieldErrors);
     return res.status(400).json({
       success: false,
-      message: "e-mail and password are required!",
+      message: "Validation errors",
+      errors: fieldErrors,
     });
   }
+
+  const { newEmail, password } = verifiedResult.data;
 
   const result = await db.query("SELECT password FROM users WHERE id = $1", [
     userId,
@@ -244,6 +247,7 @@ export async function updateEmail(req, res) {
     return res.status(404).json({
       success: false,
       message: "User not found",
+      errors: { root: "User not found" },
     });
   }
 
@@ -255,6 +259,7 @@ export async function updateEmail(req, res) {
     return res.status(403).json({
       success: false,
       message: "Incorrect old password",
+      errors: { password: "Incorrect old password" },
     });
   }
 
