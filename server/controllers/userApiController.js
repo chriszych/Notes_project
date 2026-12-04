@@ -167,7 +167,21 @@ export async function deleteUser(req, res) {
 
 export async function updatePassword(req, res) {
   const userId = req.user.id;
-  const { oldPassword, newPassword } = req.body;
+
+  const verifiedResult = changePasswordSchema.safeParse( req.body );
+
+  if (!verifiedResult.success) {
+    const { fieldErrors } = z.flattenError(verifiedResult.error);
+    console.log("Validation errors:", fieldErrors);
+    return res.status(400).json({
+      success: false,
+      message: "Validation errors",
+      errors: fieldErrors,
+    });
+  }
+
+  const { oldPassword, newPassword } = verifiedResult.data;
+
   const result = await db.query("SELECT password FROM users WHERE id = $1", [
     userId,
   ]);
@@ -177,6 +191,7 @@ export async function updatePassword(req, res) {
     return res.status(404).json({
       success: false,
       message: "User not found",
+      errors: { root: "User not found" },
     });
   }
 
@@ -189,6 +204,7 @@ export async function updatePassword(req, res) {
     return res.status(403).json({
       success: false,
       message: "Incorrect old password",
+      errors: { oldPassword: "Incorrect old password" },
     });
   }
 
