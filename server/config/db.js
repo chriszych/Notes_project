@@ -1,10 +1,8 @@
 import pg from "pg";
-import dotenv from "dotenv";
-
-dotenv.config();
+import { env } from '../utils/env.js';
 
 const db = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: env.DATABASE_URL,
 });
 
 db.on("error", (err) => {
