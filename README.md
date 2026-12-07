@@ -19,6 +19,9 @@ A full-stack web application for managing personal notes with secure user authen
 - **React** (powered by **Vite**)
 - **React Router DOM** (client-side routing)
 - **Context API** (global user state management)
+- **React Form Hook Form** (performant, lightweight form state management and validation, integrated with Zod)
+- **Zod** (form validation and shared data schemas with the backend)
+- **Tan Stack Query** (server state fetching, caching, and synchronization)
 - **CSS3**
 
 ### Backend
@@ -26,6 +29,7 @@ A full-stack web application for managing personal notes with secure user authen
 - **PostgreSQL** (relational database)
 - **JSON Web Token (JWT)** & **cookie-parser** (authentication middleware)
 - **dotenv** (environment variable management)
+- **Zod** (environment variable and incoming request payload validation)
 
 ---
 
@@ -33,6 +37,7 @@ A full-stack web application for managing personal notes with secure user authen
 
 ```text
 notes-app/
+├── shared/                 # Zod schemas for data validation
 ├── client/                 # Frontend React application (Vite)
 │   ├── public/             # Static assets
 │   └── src/
@@ -47,6 +52,7 @@ notes-app/
     ├── controllers/        # Business logic handlers
     ├── middleware/         # Authentication and request middleware
     ├── routes/             # API route definitions
+    ├── utils/              # zod schemas for env data validation
     └── server.js            # Express server entry point
 ```
 
