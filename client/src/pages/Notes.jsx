@@ -40,9 +40,12 @@ function Notes() {
   }
 
   return (
-    <div>
+    <>
+    <div className="notes-creator">
       <CreateArea />
+      </div>
       <div className="notes-container">
+      <div>
         {notes.length === 0 ? (
           <p className="empty-info">You don't have your notes yet.</p>
         ) : (
@@ -59,6 +62,7 @@ function Notes() {
         )}
       </div>
     </div>
+    </>
   );
 }
 

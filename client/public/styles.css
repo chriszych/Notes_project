@@ -183,6 +183,12 @@ form.create-note button {
   column-gap: 16px;
 }
 
+.notes-creator {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
 .note {
   background: var(--card-bg);
   border-radius: var(--radius-md);
