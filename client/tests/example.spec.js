@@ -6,6 +6,9 @@ test.describe("Home page", () => {
   test("should have correct metadata and elements", async ({ page }) => {
     await page.goto("https://localhost:5173");
     await expect(page).toHaveTitle("Keeper App");
+    await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
+    // await expect(page.getByRole('link', { name: 'Form' })).toBeVisible();
+
   });
 });
 
