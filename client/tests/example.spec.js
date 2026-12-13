@@ -25,6 +25,23 @@ test.describe("Login page", () => {
       page.getByRole("heading", { name: "User registration" })
     ).toBeVisible();
   });
+
+  test("should display login errors on button click", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Login" }).click();
+
+    const emailError = page.getByText("Email address is invalid");
+    await expect(emailError).toBeVisible();
+    await expect(emailError).toHaveCSS("color", "rgb(255, 0, 0)");
+
+    const passwordError = page.getByText("Password is required");
+    await expect(passwordError).toBeVisible();
+    await expect(passwordError).toHaveCSS("color", "rgb(255, 0, 0)");
+
+    // await expect(page.getByText("Email address is invalid")).toBeVisible();
+    // await expect(page.getByText("Password is required")).toBeVisible();
+  });
+
 });
 
 test.describe("Register page", () => {
