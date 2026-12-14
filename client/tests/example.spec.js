@@ -70,6 +70,26 @@ test.describe("Register page", () => {
   });
 });
 
+test("should login with credentials from .env", async ({ page }) => {
+  const email = process.env.TEST_EMAIL;
+  const password = process.env.TEST_PASSWORD;
+
+  // Szybki bezpiecznik, żeby test od razu powiedział, czego brakuje w .env
+  expect(email, "Brak TEST_EMAIL w .env").toBeTruthy();
+  expect(password, "Brak TEST_PASSWORD w .env").toBeTruthy();
+
+  if (!email || !password) {
+  throw new Error("Brak E2E_USER_EMAIL lub E2E_USER_PASSWORD w .env");
+}
+
+  await page.goto("/");
+  await page.getByPlaceholder('e-mail').fill(email);
+  await page.getByPlaceholder("password").fill(password);
+  await page.getByRole("button", { name: "Login" }).click();
+
+  await expect(page).not.toHaveURL(/\/notes/);
+});
+
 // ORG - samples
 // test('has title', async ({ page }) => {
 //   await page.goto('https://playwright.dev/');
