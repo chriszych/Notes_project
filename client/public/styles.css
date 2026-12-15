@@ -189,6 +189,12 @@ form.create-note button {
   justify-content: center;
 }
 
+.empty-info {
+  column-span: all;
+  text-align: center;
+  width: 100%;
+}
+
 .note {
   background: var(--card-bg);
   border-radius: var(--radius-md);
