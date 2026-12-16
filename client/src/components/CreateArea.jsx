@@ -98,7 +98,7 @@ function CreateArea() {
           </span>
         )}
         <Zoom in={isExpanded}>
-          <Fab type="submit" disabled={isPending}>
+          <Fab type="submit" aria-label="Add note" disabled={isPending}>
             {isPending ? (
               <CircularProgress size={24} color="inherit" />
             ) : (

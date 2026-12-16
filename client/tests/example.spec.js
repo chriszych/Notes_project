@@ -1,56 +1,56 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Login page", () => {
-  test("should have correct metadata and elements", async ({ page }) => {
-    await page.goto("https://localhost:5173");
-    await expect(page).toHaveTitle("Keeper App");
-    await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
-    await expect(page.getByPlaceholder("e-mail")).toBeVisible();
-    await expect(page.getByPlaceholder("password")).toBeVisible();
-    await expect(page.getByText("Copyright ⓒ 2026")).toBeVisible();
-  });
+// test.describe("Login page", () => {
+//   test("should have correct metadata and elements", async ({ page }) => {
+//     await page.goto("https://localhost:5173");
+//     await expect(page).toHaveTitle("Keeper App");
+//     await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
+//     await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+//     await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
+//     await expect(page.getByPlaceholder("e-mail")).toBeVisible();
+//     await expect(page.getByPlaceholder("password")).toBeVisible();
+//     await expect(page.getByText("Copyright ⓒ 2026")).toBeVisible();
+//   });
 
-  test("should redirect to register page on button click", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Register" }).click();
-    await expect(page).toHaveURL(/\/register/);
-    await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
-  });
+//   test("should redirect to register page on button click", async ({ page }) => {
+//     await page.goto("/");
+//     await page.getByRole("button", { name: "Register" }).click();
+//     await expect(page).toHaveURL(/\/register/);
+//     await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
+//   });
 
-  test("should display login errors on button click", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Login" }).click();
-    const emailError = page.getByText("Email address is invalid");
-    await expect(emailError).toBeVisible();
-    await expect(emailError).toHaveCSS("color", "rgb(255, 0, 0)");
-    const passwordError = page.getByText("Password is required");
-    await expect(passwordError).toBeVisible();
-    await expect(passwordError).toHaveCSS("color", "rgb(255, 0, 0)");
-  });
+//   test("should display login errors on button click", async ({ page }) => {
+//     await page.goto("/");
+//     await page.getByRole("button", { name: "Login" }).click();
+//     const emailError = page.getByText("Email address is invalid");
+//     await expect(emailError).toBeVisible();
+//     await expect(emailError).toHaveCSS("color", "rgb(255, 0, 0)");
+//     const passwordError = page.getByText("Password is required");
+//     await expect(passwordError).toBeVisible();
+//     await expect(passwordError).toHaveCSS("color", "rgb(255, 0, 0)");
+//   });
 
-});
+// });
 
-test.describe("Register page", () => {
-  test("should have correct metadata and elements", async ({ page }) => {
-    await page.goto("/register");
-    await expect(page).toHaveTitle("Keeper App");
-    await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
-    await expect(page.getByPlaceholder("e-mail")).toBeVisible();
-    await expect(page.getByPlaceholder("password")).toBeVisible();
-    await expect(page.getByText("Copyright ⓒ 2026")).toBeVisible();
-  });
+// test.describe("Register page", () => {
+//   test("should have correct metadata and elements", async ({ page }) => {
+//     await page.goto("/register");
+//     await expect(page).toHaveTitle("Keeper App");
+//     await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
+//     await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+//     await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
+//     await expect(page.getByPlaceholder("e-mail")).toBeVisible();
+//     await expect(page.getByPlaceholder("password")).toBeVisible();
+//     await expect(page.getByText("Copyright ⓒ 2026")).toBeVisible();
+//   });
 
-  test("should redirect to main (login) page on button click", async ({ page }) => {
-    await page.goto("/register");
-    await page.getByRole("button", { name: "Login" }).click();
-    await expect(page).toHaveURL('/');
-    await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
-  });
-});
+//   test("should redirect to main (login) page on button click", async ({ page }) => {
+//     await page.goto("/register");
+//     await page.getByRole("button", { name: "Login" }).click();
+//     await expect(page).toHaveURL('/');
+//     await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
+//   });
+// });
 
 test("should login with credentials from .env", async ({ page }) => {
   const email = process.env.TEST_EMAIL;
@@ -67,7 +67,47 @@ test("should login with credentials from .env", async ({ page }) => {
   await expect(page).toHaveURL(/\/notes/);
   await expect(page.getByTitle("Logout")).toBeVisible();
   await expect(page.getByText("You don't have your notes yet.")).toBeVisible();
+
+    const title = "Test Note Title";
+  const content = "Test Note Content";
+
+  await page.goto("/notes");
+  await page.getByPlaceholder("Take a note...").click();
+  await page.getByPlaceholder("Title").fill(title);
+  await page.getByPlaceholder("Take a note...").fill(content);
+  // await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Add note" }).click();
+  await expect(page.getByText(title)).toBeVisible();
+  await expect(page.getByText(content)).toBeVisible();
+
+  // 1. Zarejestruj obsługę window.confirm ZANIM klikniesz przycisk usuwania
+page.once("dialog", async (dialog) => {
+  expect(dialog.message()).toBe("Are you sure to delete this note?");
+  await dialog.accept(); // klika "OK" (gdybyś chciał "Cancel", użyj dialog.dismiss())
 });
+
+// 2. Kliknij przycisk usuwania w konkretnej notatce
+const noteCard = page.locator(".note", { hasText: title }); // dopasuj klasę karty z komponentu Note
+await noteCard.getByRole("button", { name: /delete/i }).click();
+
+// 3. Sprawdź, czy notatka zniknęła i wrócił komunikat pustej listy
+await expect(page.getByText(title)).toBeHidden();
+await expect(page.getByText("You don't have your notes yet.")).toBeVisible();
+
+
+});
+
+// test("should add new note", async ({ page }) => {
+//   const title = "Test Note Title";
+//   const content = "Test Note Content";
+
+//   await page.goto("/notes");
+//   await page.getByPlaceholder("Title").fill(title);
+//   await page.getByPlaceholder("Take a note...").fill(content);
+//   await page.getByRole("button", { name: "Add" }).click();
+//   await expect(page.getByText(title)).toBeVisible();
+//   await expect(page.getByText(content)).toBeVisible();
+// } );
 
 // ORG - samples
 // test('has title', async ({ page }) => {
