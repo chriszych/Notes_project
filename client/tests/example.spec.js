@@ -1,58 +1,60 @@
 import { test, expect } from "@playwright/test";
 
-// test.describe("Login page", () => {
-//   test("should have correct metadata and elements", async ({ page }) => {
-//     await page.goto("https://localhost:5173");
-//     await expect(page).toHaveTitle("Keeper App");
-//     await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
-//     await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
-//     await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
-//     await expect(page.getByPlaceholder("e-mail")).toBeVisible();
-//     await expect(page.getByPlaceholder("password")).toBeVisible();
-//     await expect(page.getByText("Copyright ⓒ 2026")).toBeVisible();
-//   });
+const currentYear = new Date().getFullYear();
 
-//   test("should redirect to register page on button click", async ({ page }) => {
-//     await page.goto("/");
-//     await page.getByRole("button", { name: "Register" }).click();
-//     await expect(page).toHaveURL(/\/register/);
-//     await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
-//   });
+test.describe("Login page", () => {
+  test("should have correct metadata and elements", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle("Keeper App");
+    await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
+    await expect(page.getByPlaceholder("e-mail")).toBeVisible();
+    await expect(page.getByPlaceholder("password")).toBeVisible();
+    await expect(page.getByText(`Copyright ⓒ ${currentYear}`)).toBeVisible();
+  });
 
-//   test("should display login errors on button click", async ({ page }) => {
-//     await page.goto("/");
-//     await page.getByRole("button", { name: "Login" }).click();
-//     const emailError = page.getByText("Email address is invalid");
-//     await expect(emailError).toBeVisible();
-//     await expect(emailError).toHaveCSS("color", "rgb(255, 0, 0)");
-//     const passwordError = page.getByText("Password is required");
-//     await expect(passwordError).toBeVisible();
-//     await expect(passwordError).toHaveCSS("color", "rgb(255, 0, 0)");
-//   });
+  test("should redirect to register page on button click", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Register" }).click();
+    await expect(page).toHaveURL(/\/register/);
+    await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
+  });
 
-// });
+  test("should display login errors on button click", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Login" }).click();
+    const emailError = page.getByText("Email address is invalid");
+    await expect(emailError).toBeVisible();
+    await expect(emailError).toHaveCSS("color", "rgb(255, 0, 0)");
+    const passwordError = page.getByText("Password is required");
+    await expect(passwordError).toBeVisible();
+    await expect(passwordError).toHaveCSS("color", "rgb(255, 0, 0)");
+  });
 
-// test.describe("Register page", () => {
-//   test("should have correct metadata and elements", async ({ page }) => {
-//     await page.goto("/register");
-//     await expect(page).toHaveTitle("Keeper App");
-//     await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
-//     await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
-//     await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
-//     await expect(page.getByPlaceholder("e-mail")).toBeVisible();
-//     await expect(page.getByPlaceholder("password")).toBeVisible();
-//     await expect(page.getByText("Copyright ⓒ 2026")).toBeVisible();
-//   });
+});
 
-//   test("should redirect to main (login) page on button click", async ({ page }) => {
-//     await page.goto("/register");
-//     await page.getByRole("button", { name: "Login" }).click();
-//     await expect(page).toHaveURL('/');
-//     await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
-//   });
-// });
+test.describe("Register page", () => {
+  test("should have correct metadata and elements", async ({ page }) => {
+    await page.goto("/register");
+    await expect(page).toHaveTitle("Keeper App");
+    await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
+    await expect(page.getByPlaceholder("e-mail")).toBeVisible();
+    await expect(page.getByPlaceholder("password")).toBeVisible();
+    await expect(page.getByText(`Copyright ⓒ ${currentYear}`)).toBeVisible();
+  });
 
-test("should login with credentials from .env", async ({ page }) => {
+  test("should redirect to main (login) page on button click", async ({ page }) => {
+    await page.goto("/register");
+    await page.getByRole("button", { name: "Login" }).click();
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
+  });
+});
+
+test("should login, create a note and delete it", async ({ page }) => {
   const email = process.env.TEST_EMAIL;
   const password = process.env.TEST_PASSWORD;
 
@@ -68,10 +70,10 @@ test("should login with credentials from .env", async ({ page }) => {
   await expect(page.getByTitle("Logout")).toBeVisible();
   await expect(page.getByText("You don't have your notes yet.")).toBeVisible();
 
-    const title = "Test Note Title";
-  const content = "Test Note Content";
+    const title = `Test Note Title ${Date.now()}`;
+  const content = `Test Note Content ${Date.now()}`;
 
-  await page.goto("/notes");
+  //await page.goto("/notes");
   await page.getByPlaceholder("Take a note...").click();
   await page.getByPlaceholder("Title").fill(title);
   await page.getByPlaceholder("Take a note...").fill(content);
