@@ -343,6 +343,7 @@ function Settings() {
         <button
           type="button"
           className="btn-danger-custom"
+          aria-label="Delete Account"
           onClick={deleteAccount}
         >
           Delete Account

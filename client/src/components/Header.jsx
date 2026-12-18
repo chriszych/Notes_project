@@ -49,7 +49,7 @@ function Header() {
               <strong>{user.email}</strong>
             </span>
 
-            <button
+            <button aria-label="Toggle Settings/Notes"
               onClick={isSettingsPage ? goNotes : settings}
               title={isSettingsPage ? "Notes" : "Settings"}
             >
