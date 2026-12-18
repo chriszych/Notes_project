@@ -3,64 +3,60 @@ import crypto from "node:crypto";
 
 const currentYear = new Date().getFullYear();
 
-// test.describe("Login page", () => {
-//   test("should have correct metadata and elements", async ({ page }) => {
-//     await page.goto("/");
-//     await expect(page).toHaveTitle("Keeper App");
-//     await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
-//     await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
-//     await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
-//     await expect(page.getByPlaceholder("e-mail")).toBeVisible();
-//     await expect(page.getByPlaceholder("password")).toBeVisible();
-//     await expect(page.getByText(`Copyright ⓒ ${currentYear}`)).toBeVisible();
-//   });
+test.describe("Login page", () => {
+  test("should have correct metadata and elements", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle("Keeper App");
+    await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
+    await expect(page.getByPlaceholder("e-mail")).toBeVisible();
+    await expect(page.getByPlaceholder("password")).toBeVisible();
+    await expect(page.getByText(`Copyright ⓒ ${currentYear}`)).toBeVisible();
+  });
 
-//   test("should redirect to register page on button click", async ({ page }) => {
-//     await page.goto("/");
-//     await page.getByRole("button", { name: "Register" }).click();
-//     await expect(page).toHaveURL(/\/register/);
-//     await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
-//   });
+  test("should redirect to register page on button click", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Register" }).click();
+    await expect(page).toHaveURL(/\/register/);
+    await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
+  });
 
-//   test("should display login errors on button click", async ({ page }) => {
-//     await page.goto("/");
-//     await page.getByRole("button", { name: "Login" }).click();
-//     const emailError = page.getByText("Email address is invalid");
-//     await expect(emailError).toBeVisible();
-//     await expect(emailError).toHaveCSS("color", "rgb(255, 0, 0)");
-//     const passwordError = page.getByText("Password is required");
-//     await expect(passwordError).toBeVisible();
-//     await expect(passwordError).toHaveCSS("color", "rgb(255, 0, 0)");
-//   });
+  test("should display login errors on button click", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Login" }).click();
+    const emailError = page.getByText("Email address is invalid");
+    await expect(emailError).toBeVisible();
+    await expect(emailError).toHaveCSS("color", "rgb(255, 0, 0)");
+    const passwordError = page.getByText("Password is required");
+    await expect(passwordError).toBeVisible();
+    await expect(passwordError).toHaveCSS("color", "rgb(255, 0, 0)");
+  });
 
-// });
+});
 
-// test.describe("Register page", () => {
-//   test("should have correct metadata and elements", async ({ page }) => {
-//     await page.goto("/register");
-//     await expect(page).toHaveTitle("Keeper App");
-//     await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
-//     await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
-//     await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
-//     await expect(page.getByPlaceholder("e-mail")).toBeVisible();
-//     await expect(page.getByPlaceholder("password")).toBeVisible();
-//     await expect(page.getByText(`Copyright ⓒ ${currentYear}`)).toBeVisible();
-//   });
+test.describe("Register page", () => {
+  test("should have correct metadata and elements", async ({ page }) => {
+    await page.goto("/register");
+    await expect(page).toHaveTitle("Keeper App");
+    await expect(page.getByRole("heading", { name: "User registration" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
+    await expect(page.getByPlaceholder("e-mail")).toBeVisible();
+    await expect(page.getByPlaceholder("password")).toBeVisible();
+    await expect(page.getByText(`Copyright ⓒ ${currentYear}`)).toBeVisible();
+  });
 
-//   test("should redirect to main (login) page on button click", async ({ page }) => {
-//     await page.goto("/register");
-//     await page.getByRole("button", { name: "Login" }).click();
-//     await expect(page).toHaveURL('/');
-//     await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
-//   });
-// });
+  test("should redirect to main (login) page on button click", async ({ page }) => {
+    await page.goto("/register");
+    await page.getByRole("button", { name: "Login" }).click();
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
+  });
+});
 
 test("should register user, login, create a note, delete it and delete user account", async ({ page }) => {
-  // const email = process.env.TEST_EMAIL;
-  // const password = process.env.TEST_PASSWORD;
 
-  // if (!email || !password) {
-  // throw new Error("No TEST_EMAIL or TEST_PASSWORD in .env file");
   const password = process.env.TEST_PASSWORD;
   if (!password) {
     throw new Error("No TEST_PASSWORD in .env file");
@@ -115,16 +111,6 @@ await expect(page.getByText("You don't have your notes yet.")).toBeVisible();
 await page.getByRole("button", { name: "Toggle Settings/Notes" }).click();
 await expect(page).toHaveURL(/\/settings/);
 
-// page.once("dialog", async (dialog) => {
-//   expect(dialog.message()).toBe(`Are you sure you want to delete ${email} account?`);
-//   await dialog.accept(); // klika "OK" (gdybyś chciał "Cancel", użyj dialog.dismiss())
-// });
-// page.once("dialog", async (dialog) => {
-//   expect(dialog.message()).toBe(`Your account: ${email} was successfully deleted.`);
-//   await dialog.accept(); // klika "OK" (gdybyś chciał "Cancel", użyj dialog.dismiss())
-// });
-// await page.getByRole("button", { name: "Delete Account" }).click();
-// await expect(page).toHaveURL(/\/$/);
 const dialogs = [];
 
 const onDialog = async (dialog) => {
