@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import crypto from "node:crypto";
 
 const currentYear = new Date().getFullYear();
 
@@ -55,12 +56,18 @@ const currentYear = new Date().getFullYear();
 // });
 
 test("should register user, login, create a note, delete it and delete user account", async ({ page }) => {
-  const email = process.env.TEST_EMAIL;
-  const password = process.env.TEST_PASSWORD;
+  // const email = process.env.TEST_EMAIL;
+  // const password = process.env.TEST_PASSWORD;
 
-  if (!email || !password) {
-  throw new Error("No TEST_EMAIL or TEST_PASSWORD in .env file");
-}
+  // if (!email || !password) {
+  // throw new Error("No TEST_EMAIL or TEST_PASSWORD in .env file");
+  const password = process.env.TEST_PASSWORD;
+  if (!password) {
+    throw new Error("No TEST_PASSWORD in .env file");
+  }
+
+  const email = `test-${Date.now()}-${crypto.randomUUID().slice(0, 8)}@test.pl`;
+
   //register new user
   await page.goto("/register");
   await page.getByPlaceholder('e-mail').fill(email);
