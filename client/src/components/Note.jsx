@@ -141,6 +141,7 @@ function Note(props) {
           <>
             <input
               type="text"
+              aria-label="title"
               className="edit-title-input"
               disabled={isSubmitting}
               {...register("title")}
@@ -151,6 +152,7 @@ function Note(props) {
               </span>
             )}
             <textarea
+              aria-label="content"
               onInput={(e) => {
                 e.target.style.height = "auto";
                 e.target.style.height = e.target.scrollHeight + "px";

@@ -219,6 +219,7 @@ function Settings() {
             <input
               type="email"
               id="new-email"
+              aria-label="new-email"
               autoComplete="new-email"
               {...registerEmail("newEmail", {
                 onChange: () => {
@@ -238,6 +239,7 @@ function Settings() {
             <input
               type="password"
               id="pass-confirm"
+              aria-label="pass-confirm"
               autoComplete="current-password"
               {...registerEmail("password", {
                 onChange: () => {
