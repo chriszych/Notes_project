@@ -175,3 +175,16 @@ erDiagram
 ```
 
 If you are using a GUI database manager (such as **pgAdmin**, **DBeaver**, or **TablePlus**), open a new SQL query tab connected to your `notes` database, paste the contents of `server/db/init.sql`, and execute the query.
+
+## End-to-End Tests (Playwright)
+
+End-to-end browser tests for **Keeper App** are implemented with [Playwright](https://playwright.dev/) and cover authentication screens, validation, navigation, and a full user lifecycle flow.
+
+### Prerequisites
+
+- The application (and its backend/database) must be running and reachable at the `baseURL` configured in your Playwright config.
+- Set `TEST_PASSWORD` in your `.env` file (the test throws an error if it is missing):
+
+```env
+TEST_PASSWORD=your-test-password
+
